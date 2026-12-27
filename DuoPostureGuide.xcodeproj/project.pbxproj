@@ -1,0 +1,519 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07D5585BF73F494B87858D71 /* OuterDuoPreviewAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0ED70C52C84BB1071478F65 /* OuterDuoPreviewAccessoryView.swift */; };
+		0C787529722CE237EE2DAB57 /* PoseGuideSessionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */; };
+		1BE6248158B1F02522935CB8 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = FF1DDC215398C428AB8EED89 /* assets */; };
+		1D108D31EB40E1233778F7EE /* PoseCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CC46DFFDF653B0AD503442 /* PoseCatalogTests.swift */; };
+		5D9D40A10E746CB830FE685A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59646981E6281299233D3F99 /* Assets.xcassets */; };
+		66DA69A1B45282CFFD7937BF /* CameraSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1496659EEF43A4202D3585A /* CameraSessionManager.swift */; };
+		6D7FDB49C869F407882A3960 /* CameraRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD908635BE843A24110B8AA7 /* CameraRootView.swift */; };
+		A1E97E6E43624F8415604C84 /* PoseImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A961F596354656ACA6C413 /* PoseImageView.swift */; };
+		AA69BE7865ECE1B6841E96BC /* InnerPhotographerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4250AC427245924A45956E /* InnerPhotographerView.swift */; };
+		AAD75BB2EFCA7D862407E41A /* poses.json in Resources */ = {isa = PBXBuildFile; fileRef = 7DD9A62DC092A4E16A44DECE /* poses.json */; };
+		BE0ED2FF6E0856CC457EF000 /* PoseGuideSessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D05FBB29BD5796CF2BD656 /* PoseGuideSessionModel.swift */; };
+		CC1AE50288A4653D39742B1A /* PoseCardState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D95D226441FBCC18BB4974 /* PoseCardState.swift */; };
+		CFDD6DBF4E812E22E8ABF48B /* CapturePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C4B9552941F697915C371E /* CapturePipeline.swift */; };
+		D37F9F655D665751539D3C57 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE950CAE7819B6CB960B7887 /* CameraPreviewView.swift */; };
+		DA7165669283D5FE2C5BB012 /* PoseCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8FE17D4EC71767BE38C93D6 /* PoseCardView.swift */; };
+		E4EA6B8BA1B92CE9306991CD /* DuoPostureGuideApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF855FF2A6842218D0D20404 /* DuoPostureGuideApp.swift */; };
+		ED0F1CA4107894A85C5222D7 /* TravelPose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7424B44E45518370516D3935 /* TravelPose.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F5DDB72407B2F2FB54F394EB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 76FB1271B6D40F76B3AA641F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 86CC668C07B89EA2F8A23EE0;
+			remoteInfo = DuoPostureGuide;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0FDB69E087A003933283BCD8 /* DuoPostureGuide.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DuoPostureGuide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		16A961F596354656ACA6C413 /* PoseImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseImageView.swift; sourceTree = "<group>"; };
+		4A0A50D0249C76A27C39213B /* DuoPostureGuideTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DuoPostureGuideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		59646981E6281299233D3F99 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7424B44E45518370516D3935 /* TravelPose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelPose.swift; sourceTree = "<group>"; };
+		7DD9A62DC092A4E16A44DECE /* poses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = poses.json; sourceTree = "<group>"; };
+		95D95D226441FBCC18BB4974 /* PoseCardState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseCardState.swift; sourceTree = "<group>"; };
+		96C4B9552941F697915C371E /* CapturePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePipeline.swift; sourceTree = "<group>"; };
+		A0ED70C52C84BB1071478F65 /* OuterDuoPreviewAccessoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OuterDuoPreviewAccessoryView.swift; sourceTree = "<group>"; };
+		A500F8F823340AB76B6D8210 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A7CC46DFFDF653B0AD503442 /* PoseCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseCatalogTests.swift; sourceTree = "<group>"; };
+		AD908635BE843A24110B8AA7 /* CameraRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraRootView.swift; sourceTree = "<group>"; };
+		B1496659EEF43A4202D3585A /* CameraSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionManager.swift; sourceTree = "<group>"; };
+		B7D05FBB29BD5796CF2BD656 /* PoseGuideSessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGuideSessionModel.swift; sourceTree = "<group>"; };
+		C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGuideSessionModelTests.swift; sourceTree = "<group>"; };
+		E8FE17D4EC71767BE38C93D6 /* PoseCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseCardView.swift; sourceTree = "<group>"; };
+		FE950CAE7819B6CB960B7887 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		FF1DDC215398C428AB8EED89 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = DuoPostureGuide/Resources/assets; sourceTree = SOURCE_ROOT; };
+		FF4250AC427245924A45956E /* InnerPhotographerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InnerPhotographerView.swift; sourceTree = "<group>"; };
+		FF855FF2A6842218D0D20404 /* DuoPostureGuideApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoPostureGuideApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1A06F671C3F72C745D1D5C54 = {
+			isa = PBXGroup;
+			children = (
+				ADEAFB9E8862B76C2E820F86 /* DuoPostureGuide */,
+				83B428DC3C62763484F80797 /* DuoPostureGuideTests */,
+				812E375ADFAB326311AC6CCA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		812E375ADFAB326311AC6CCA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0FDB69E087A003933283BCD8 /* DuoPostureGuide.app */,
+				4A0A50D0249C76A27C39213B /* DuoPostureGuideTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		83B428DC3C62763484F80797 /* DuoPostureGuideTests */ = {
+			isa = PBXGroup;
+			children = (
+				A7CC46DFFDF653B0AD503442 /* PoseCatalogTests.swift */,
+				C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */,
+			);
+			path = DuoPostureGuideTests;
+			sourceTree = "<group>";
+		};
+		ADEAFB9E8862B76C2E820F86 /* DuoPostureGuide */ = {
+			isa = PBXGroup;
+			children = (
+				59646981E6281299233D3F99 /* Assets.xcassets */,
+				A500F8F823340AB76B6D8210 /* Info.plist */,
+				AE4A43E11FFDA796DF4AB5A0 /* App */,
+				D3F703EFA86DDC0CD7DC78EE /* Camera */,
+				D609470661087D95858E6003 /* Models */,
+				C108E17C90583AA922EE3A4F /* Resources */,
+				D676F002F79A7C080EF6BE85 /* Views */,
+			);
+			path = DuoPostureGuide;
+			sourceTree = "<group>";
+		};
+		AE4A43E11FFDA796DF4AB5A0 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				FF855FF2A6842218D0D20404 /* DuoPostureGuideApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C108E17C90583AA922EE3A4F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FF1DDC215398C428AB8EED89 /* assets */,
+				7DD9A62DC092A4E16A44DECE /* poses.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D3F703EFA86DDC0CD7DC78EE /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				FE950CAE7819B6CB960B7887 /* CameraPreviewView.swift */,
+				B1496659EEF43A4202D3585A /* CameraSessionManager.swift */,
+				96C4B9552941F697915C371E /* CapturePipeline.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		D609470661087D95858E6003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				95D95D226441FBCC18BB4974 /* PoseCardState.swift */,
+				B7D05FBB29BD5796CF2BD656 /* PoseGuideSessionModel.swift */,
+				7424B44E45518370516D3935 /* TravelPose.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		D676F002F79A7C080EF6BE85 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AD908635BE843A24110B8AA7 /* CameraRootView.swift */,
+				FF4250AC427245924A45956E /* InnerPhotographerView.swift */,
+				A0ED70C52C84BB1071478F65 /* OuterDuoPreviewAccessoryView.swift */,
+				E8FE17D4EC71767BE38C93D6 /* PoseCardView.swift */,
+				16A961F596354656ACA6C413 /* PoseImageView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		211CFAF2AD4A882055FD85B0 /* DuoPostureGuideTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 18D6F878B3FF6E1AD16B2F92 /* Build configuration list for PBXNativeTarget "DuoPostureGuideTests" */;
+			buildPhases = (
+				C0DA188F0ACADA597FA6A8B6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DB3CDF362FE1B3206BCF3ADB /* PBXTargetDependency */,
+			);
+			name = DuoPostureGuideTests;
+			packageProductDependencies = (
+			);
+			productName = DuoPostureGuideTests;
+			productReference = 4A0A50D0249C76A27C39213B /* DuoPostureGuideTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		86CC668C07B89EA2F8A23EE0 /* DuoPostureGuide */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1F8D71840C0D2AB471884F6 /* Build configuration list for PBXNativeTarget "DuoPostureGuide" */;
+			buildPhases = (
+				410DA7918FB157965CFCBD6E /* Sources */,
+				F864A4F072AB32E6522075D9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DuoPostureGuide;
+			packageProductDependencies = (
+			);
+			productName = DuoPostureGuide;
+			productReference = 0FDB69E087A003933283BCD8 /* DuoPostureGuide.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		76FB1271B6D40F76B3AA641F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					86CC668C07B89EA2F8A23EE0 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5B5319FFC557C561DD458B8A /* Build configuration list for PBXProject "DuoPostureGuide" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1A06F671C3F72C745D1D5C54;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 812E375ADFAB326311AC6CCA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				86CC668C07B89EA2F8A23EE0 /* DuoPostureGuide */,
+				211CFAF2AD4A882055FD85B0 /* DuoPostureGuideTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F864A4F072AB32E6522075D9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D9D40A10E746CB830FE685A /* Assets.xcassets in Resources */,
+				1BE6248158B1F02522935CB8 /* assets in Resources */,
+				AAD75BB2EFCA7D862407E41A /* poses.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		410DA7918FB157965CFCBD6E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D37F9F655D665751539D3C57 /* CameraPreviewView.swift in Sources */,
+				6D7FDB49C869F407882A3960 /* CameraRootView.swift in Sources */,
+				66DA69A1B45282CFFD7937BF /* CameraSessionManager.swift in Sources */,
+				CFDD6DBF4E812E22E8ABF48B /* CapturePipeline.swift in Sources */,
+				E4EA6B8BA1B92CE9306991CD /* DuoPostureGuideApp.swift in Sources */,
+				AA69BE7865ECE1B6841E96BC /* InnerPhotographerView.swift in Sources */,
+				07D5585BF73F494B87858D71 /* OuterDuoPreviewAccessoryView.swift in Sources */,
+				CC1AE50288A4653D39742B1A /* PoseCardState.swift in Sources */,
+				DA7165669283D5FE2C5BB012 /* PoseCardView.swift in Sources */,
+				BE0ED2FF6E0856CC457EF000 /* PoseGuideSessionModel.swift in Sources */,
+				A1E97E6E43624F8415604C84 /* PoseImageView.swift in Sources */,
+				ED0F1CA4107894A85C5222D7 /* TravelPose.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DA188F0ACADA597FA6A8B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D108D31EB40E1233778F7EE /* PoseCatalogTests.swift in Sources */,
+				0C787529722CE237EE2DAB57 /* PoseGuideSessionModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		DB3CDF362FE1B3206BCF3ADB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 86CC668C07B89EA2F8A23EE0 /* DuoPostureGuide */;
+			targetProxy = F5DDB72407B2F2FB54F394EB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1A0404805761048D5FF0B068 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.duopostureguide.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DuoPostureGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DuoPostureGuide";
+			};
+			name = Debug;
+		};
+		2F01826397FD71FE14986CF6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		84D10BE613BC32A804B734EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DuoPostureGuide/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.duopostureguide.app;
+				PRODUCT_NAME = DuoPostureGuide;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8D8E48DB03D2D5A8DC12EABD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.duopostureguide.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DuoPostureGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DuoPostureGuide";
+			};
+			name = Release;
+		};
+		904EAED0F42DA1838C58F9F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DF71D98FC4991CD7C82FB473 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DuoPostureGuide/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.duopostureguide.app;
+				PRODUCT_NAME = DuoPostureGuide;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		18D6F878B3FF6E1AD16B2F92 /* Build configuration list for PBXNativeTarget "DuoPostureGuideTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A0404805761048D5FF0B068 /* Debug */,
+				8D8E48DB03D2D5A8DC12EABD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5B5319FFC557C561DD458B8A /* Build configuration list for PBXProject "DuoPostureGuide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				904EAED0F42DA1838C58F9F5 /* Debug */,
+				2F01826397FD71FE14986CF6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A1F8D71840C0D2AB471884F6 /* Build configuration list for PBXNativeTarget "DuoPostureGuide" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DF71D98FC4991CD7C82FB473 /* Debug */,
+				84D10BE613BC32A804B734EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 76FB1271B6D40F76B3AA641F /* Project object */;
+}

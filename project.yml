@@ -1,0 +1,57 @@
+name: DuoPostureGuide
+options:
+  bundleIdPrefix: com.duopostureguide
+  deploymentTarget:
+    iOS: "27.1"
+  xcodeVersion: "27.2"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.1"
+    TARGETED_DEVICE_FAMILY: "1"
+    SDKROOT: iphoneos
+targets:
+  DuoPostureGuide:
+    type: application
+    platform: iOS
+    sources:
+      - path: DuoPostureGuide
+        excludes:
+          - Resources/assets/**
+      - path: DuoPostureGuide/Resources/assets
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.duopostureguide.app
+        PRODUCT_NAME: DuoPostureGuide
+        INFOPLIST_FILE: DuoPostureGuide/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
+        ENABLE_PREVIEWS: true
+    scheme:
+      testTargets:
+        - DuoPostureGuideTests
+  DuoPostureGuideTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: DuoPostureGuideTests
+    dependencies:
+      - target: DuoPostureGuide
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.duopostureguide.app.tests
+        GENERATE_INFOPLIST_FILE: true
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/DuoPostureGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DuoPostureGuide"
+        BUNDLE_LOADER: "$(TEST_HOST)"

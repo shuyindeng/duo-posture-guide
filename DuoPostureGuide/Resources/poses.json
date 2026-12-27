@@ -1,0 +1,39 @@
+{
+  "scenario": "solo-full-body-travel",
+  "defaultAutoTuckSeconds": 2.5,
+  "mirrorPoseReference": true,
+  "poses": [
+    {
+      "id": "walk-away",
+      "title": "Over-the-shoulder walk",
+      "shortCue": "Mid-stride away, glance back over shoulder",
+      "asset": "assets/walk-away.png",
+      "aspectRatio": "3:4",
+      "dimensions": { "width": 864, "height": 1152 }
+    },
+    {
+      "id": "railing-lean",
+      "title": "Casual railing lean",
+      "shortCue": "Rest one elbow lightly, cross front ankle",
+      "asset": "assets/railing-lean.png",
+      "aspectRatio": "3:4",
+      "dimensions": { "width": 864, "height": 1152 }
+    },
+    {
+      "id": "angle-stance",
+      "title": "45-degree stance",
+      "shortCue": "Weight on back foot, angled toward view",
+      "asset": "assets/angle-stance.png",
+      "aspectRatio": "3:4",
+      "dimensions": { "width": 864, "height": 1152 }
+    },
+    {
+      "id": "steps-seated",
+      "title": "Seated steps",
+      "shortCue": "One knee up, torso angled slightly",
+      "asset": "assets/steps-seated.png",
+      "aspectRatio": "3:4",
+      "dimensions": { "width": 864, "height": 1152 }
+    }
+  ]
+}
