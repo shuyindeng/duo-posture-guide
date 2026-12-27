@@ -20,16 +20,70 @@ final class CameraSessionManager {
     var statusMessage: String?
     var activeCameraName = "Rear camera"
     var previewRotationAngle: CGFloat = 90
+    var previewGeneration = 0
+    var isInterrupted = false
+
+    var showsLivePreview: Bool {
+        authorizationStatus == .authorized && isSessionRunning && !isUsingFallback && !isInterrupted
+    }
+
+    var needsCameraPermissionAction: Bool {
+        authorizationStatus == .denied || authorizationStatus == .restricted
+    }
+
+    var previewPlaceholderTitle: String {
+        if needsCameraPermissionAction {
+            return "Camera access needed"
+        }
+        if isInterrupted {
+            return "Camera paused"
+        }
+        if isUsingFallback {
+            #if targetEnvironment(simulator)
+            return "Simulator preview"
+            #else
+            return "Camera unavailable"
+            #endif
+        }
+        if authorizationStatus == .notDetermined {
+            return "Waiting for camera access"
+        }
+        return "Starting camera"
+    }
+
+    var previewPlaceholderMessage: String {
+        if let statusMessage, !statusMessage.isEmpty {
+            return statusMessage
+        }
+        if needsCameraPermissionAction {
+            return "Enable Camera in Settings to use the live viewfinder and outer display."
+        }
+        if isInterrupted {
+            return "The camera session was interrupted. Preview will resume automatically."
+        }
+        if isUsingFallback {
+            #if targetEnvironment(simulator)
+            return "No hardware camera on this device.\nPose guide controls still work."
+            #else
+            return "The rear camera could not start. Check permissions and try again."
+            #endif
+        }
+        return "The live rear-camera viewfinder will appear here."
+    }
 
     private var videoDevice: AVCaptureDevice?
     private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
     private var directionCoordinator: AVCaptureDeviceDirectionCoordinator?
+    private var latestDirectionMap: AVCaptureDeviceDirectionMap?
     private var previewObservation: NSKeyValueObservation?
     private var captureObservation: NSKeyValueObservation?
     private weak var previewView: UIView?
     private weak var previewLayer: AVCaptureVideoPreviewLayer?
     private var previewLayers: [AVCaptureVideoPreviewLayer] = []
     private var isConfigured = false
+    private var isPreparing = false
+    private var wantsSessionRunning = false
+    private var notificationTokens: [NSObjectProtocol] = []
 
     private let preferredRearTypes: [AVCaptureDevice.DeviceType] = [
         .builtInDualWideCamera,
@@ -39,47 +93,67 @@ final class CameraSessionManager {
         .builtInUltraWideCamera
     ]
 
+    init() {
+        observeSessionNotifications()
+    }
+
     func prepare() async {
+        wantsSessionRunning = true
+        guard !isPreparing else { return }
+        isPreparing = true
+        defer { isPreparing = false }
+
         authorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
         if authorizationStatus == .notDetermined {
+            statusMessage = "Allow camera access to show the live viewfinder."
+            bumpPreviewGeneration()
             let granted = await AVCaptureDevice.requestAccess(for: .video)
             authorizationStatus = granted ? .authorized : .denied
         }
 
-        photoLibraryStatus = PHPhotoLibrary.authorizationStatus(for: .addOnly)
-        if photoLibraryStatus == .notDetermined {
-            photoLibraryStatus = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        }
-
         guard authorizationStatus == .authorized else {
-            enableFallback(reason: authorizationStatus == .denied
-                ? "Camera access is off. Enable it in Settings to use the live viewfinder."
-                : "Camera access is required for the live viewfinder.")
+            enableFallback(reason: authorizationStatus == .restricted
+                ? "Camera access is restricted on this device."
+                : "Camera access is off. Enable it in Settings to use the live viewfinder.")
             return
         }
 
+        #if targetEnvironment(simulator)
+        if AVCaptureDevice.default(for: .video) == nil {
+            enableFallback(reason: "No hardware camera on this device. Pose guide controls still work.")
+            return
+        }
+        #endif
+
         do {
             try configureSessionIfNeeded()
+            try selectDirectionAwareCameraIfNeeded()
             startRunning()
         } catch {
-            enableFallback(reason: "No hardware camera is available. Showing a simulator preview.")
+            enableFallback(reason: cameraSetupFailureMessage(for: error))
         }
     }
 
     func stop() {
+        wantsSessionRunning = false
         pipeline.stopRunning()
         isSessionRunning = false
+        bumpPreviewGeneration()
     }
 
     func attachPreview(view: UIView, layer: AVCaptureVideoPreviewLayer, isPrimary: Bool) {
         registerPreviewLayer(layer)
-        if isPrimary || previewView == nil {
+        if isPrimary {
             previewView = view
             previewLayer = layer
             configureRotationCoordinator()
             configureDirectionCoordinator(for: view)
+        } else if previewLayer == nil {
+            previewLayer = layer
+            configureRotationCoordinator()
         }
         applyPreviewRotation()
+        refreshPreviewLayers()
     }
 
     func registerPreviewLayer(_ layer: AVCaptureVideoPreviewLayer) {
@@ -87,6 +161,9 @@ final class CameraSessionManager {
         layer.videoGravity = .resizeAspectFill
         if !previewLayers.contains(where: { $0 === layer }) {
             previewLayers.append(layer)
+        }
+        if let connection = layer.connection {
+            connection.isEnabled = true
         }
         applyPreviewRotation()
     }
@@ -113,6 +190,11 @@ final class CameraSessionManager {
         }
     }
 
+    func openSystemSettings() {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
     private func configureSessionIfNeeded() throws {
         if isConfigured { return }
 
@@ -122,40 +204,72 @@ final class CameraSessionManager {
         activeCameraName = device.localizedName
         isConfigured = true
         isUsingFallback = false
+        isInterrupted = false
         statusMessage = nil
         configureRotationCoordinator()
+        bumpPreviewGeneration()
     }
 
     private func selectRearCamera() throws -> AVCaptureDevice {
+        if let directed = cameraMatchingCurrentDirection() {
+            return directed
+        }
+
+        let discovery = AVCaptureDevice.DiscoverySession(
+            deviceTypes: preferredRearTypes,
+            mediaType: .video,
+            position: .back
+        )
+
+        if let preferred = firstPreferredDevice(in: discovery.devices) {
+            return preferred
+        }
+
+        if let fallback = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
+            ?? AVCaptureDevice.default(.builtInDualWideCamera, for: .video, position: .back) {
+            return fallback
+        }
+
+        throw CameraError.noCamera
+    }
+
+    private func cameraMatchingCurrentDirection() -> AVCaptureDevice? {
+        guard let map = latestDirectionMap else { return nil }
+        let backwardIDs = map.backwardFacingDeviceDescriptors.map(\.uniqueID)
+        guard !backwardIDs.isEmpty else { return nil }
+
         let discovery = AVCaptureDevice.DiscoverySession(
             deviceTypes: preferredRearTypes,
             mediaType: .video,
             position: .unspecified
         )
+        let backwardDevices = discovery.devices.filter { backwardIDs.contains($0.uniqueID) }
+        if let preferred = firstPreferredDevice(in: backwardDevices) {
+            return preferred
+        }
+        if let firstID = backwardIDs.first {
+            return AVCaptureDevice(uniqueID: firstID)
+        }
+        return nil
+    }
 
-        if let directionCoordinator {
-            let backwardIDs = Set(directionCoordinator.deviceDirections.backwardFacingDeviceDescriptors.map(\.uniqueID))
-            if let match = discovery.devices.first(where: {
-                backwardIDs.contains($0.uniqueID) && preferredRearTypes.contains($0.deviceType)
-            }) {
+    private func firstPreferredDevice(in devices: [AVCaptureDevice]) -> AVCaptureDevice? {
+        for type in preferredRearTypes {
+            if let match = devices.first(where: { $0.deviceType == type }) {
                 return match
             }
         }
+        return devices.first
+    }
 
-        if let back = discovery.devices.first(where: { $0.position == .back }) {
-            return back
-        }
-
-        if let any = discovery.devices.first {
-            return any
-        }
-
-        if let fallback = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-            ?? AVCaptureDevice.default(for: .video) {
-            return fallback
-        }
-
-        throw CameraError.noCamera
+    private func selectDirectionAwareCameraIfNeeded() throws {
+        guard let replacement = cameraMatchingCurrentDirection() else { return }
+        guard replacement.uniqueID != videoDevice?.uniqueID else { return }
+        try pipeline.switchCamera(to: replacement, previewRotationAngle: previewRotationAngle)
+        videoDevice = replacement
+        activeCameraName = replacement.localizedName
+        configureRotationCoordinator()
+        refreshPreviewLayers()
     }
 
     private func startRunning() {
@@ -163,10 +277,24 @@ final class CameraSessionManager {
         Task.detached {
             let running = pipeline.startRunning()
             await MainActor.run {
-                self.isSessionRunning = running
-                if !running {
-                    self.enableFallback(reason: "The camera session could not start. Showing a simulator preview.")
+                guard self.wantsSessionRunning else {
+                    if running {
+                        pipeline.stopRunning()
+                    }
+                    self.isSessionRunning = false
+                    self.bumpPreviewGeneration()
+                    return
                 }
+                self.isSessionRunning = running
+                if running {
+                    self.isUsingFallback = false
+                    self.isInterrupted = false
+                    self.statusMessage = nil
+                    self.refreshPreviewLayers()
+                } else {
+                    self.enableFallback(reason: "The camera session could not start.")
+                }
+                self.bumpPreviewGeneration()
             }
         }
     }
@@ -201,38 +329,70 @@ final class CameraSessionManager {
     }
 
     private func handleDirectionChange(_ map: AVCaptureDeviceDirectionMap) {
+        latestDirectionMap = map
         // Photographer frames on the inner display, so keep a camera that faces away from that view.
         let backwardIDs = Set(map.backwardFacingDeviceDescriptors.map(\.uniqueID))
         guard !backwardIDs.isEmpty else { return }
-        guard let currentID = videoDevice?.uniqueID, !backwardIDs.contains(currentID) else { return }
+        if let currentID = videoDevice?.uniqueID, backwardIDs.contains(currentID) {
+            applyPreviewRotation()
+            return
+        }
 
-        let discovery = AVCaptureDevice.DiscoverySession(
-            deviceTypes: preferredRearTypes,
-            mediaType: .video,
-            position: .unspecified
-        )
-        guard let replacement = discovery.devices.first(where: { backwardIDs.contains($0.uniqueID) }) else { return }
-
-        do {
-            try pipeline.configure(with: replacement, previewRotationAngle: previewRotationAngle)
-            videoDevice = replacement
-            activeCameraName = replacement.localizedName
-            configureRotationCoordinator()
-        } catch {
-            statusMessage = "Could not switch cameras after a fold."
+        // Don't call AVFoundation from the coordinator callback; hop to the session owner.
+        Task { @MainActor in
+            do {
+                try self.selectDirectionAwareCameraIfNeeded()
+                if self.wantsSessionRunning, self.isConfigured, !self.pipeline.session.isRunning {
+                    self.startRunning()
+                }
+            } catch {
+                self.statusMessage = "Could not switch cameras after a fold."
+                self.bumpPreviewGeneration()
+            }
         }
     }
 
     private func applyPreviewRotation() {
         let layers = previewLayers.isEmpty ? [previewLayer].compactMap { $0 } : previewLayers
         for layer in layers {
-            guard let connection = layer.connection, connection.isVideoRotationAngleSupported(previewRotationAngle) else { continue }
-            connection.videoRotationAngle = previewRotationAngle
-            if connection.isVideoMirroringSupported {
-                connection.automaticallyAdjustsVideoMirroring = false
-                connection.isVideoMirrored = false
+            guard let connection = layer.connection else { continue }
+            connection.isEnabled = true
+            if connection.isVideoRotationAngleSupported(previewRotationAngle) {
+                connection.videoRotationAngle = previewRotationAngle
             }
+            applyMirroring(on: connection)
         }
+    }
+
+    private func applyMirroring(on connection: AVCaptureConnection) {
+        guard connection.isVideoMirroringSupported else { return }
+
+        let uniqueID = videoDevice?.uniqueID
+        let isFacingForward = latestDirectionMap?.forwardFacingDeviceDescriptors.contains { $0.uniqueID == uniqueID } ?? false
+        let isFacingBackward = latestDirectionMap?.backwardFacingDeviceDescriptors.contains { $0.uniqueID == uniqueID } ?? false
+        let isFrontCamera = videoDevice?.position == .front
+        let needsOverride = (isFacingForward && !isFrontCamera) || (isFacingBackward && isFrontCamera)
+
+        connection.automaticallyAdjustsVideoMirroring = false
+        if needsOverride {
+            connection.isVideoMirrored = isFacingForward
+        } else {
+            connection.isVideoMirrored = false
+        }
+    }
+
+    private func refreshPreviewLayers() {
+        for layer in previewLayers {
+            layer.session = session
+            layer.videoGravity = .resizeAspectFill
+            layer.connection?.isEnabled = true
+        }
+        applyPreviewRotation()
+        bumpPreviewGeneration()
+    }
+
+    private func bumpPreviewGeneration() {
+        previewGeneration += 1
     }
 
     private func saveToPhotoLibrary(_ image: UIImage) async {
@@ -269,7 +429,102 @@ final class CameraSessionManager {
         isUsingFallback = true
         isSessionRunning = false
         statusMessage = reason
+        #if targetEnvironment(simulator)
         activeCameraName = "Simulator preview"
+        #else
+        activeCameraName = "Camera unavailable"
+        #endif
+        bumpPreviewGeneration()
+    }
+
+    private func cameraSetupFailureMessage(for error: Error) -> String {
+        #if targetEnvironment(simulator)
+        return "No hardware camera is available. Showing a simulator preview."
+        #else
+        if let cameraError = error as? CameraError {
+            switch cameraError {
+            case .noCamera:
+                return "No rear camera is available on this device."
+            case .cannotAddInput:
+                return "The rear camera could not be added to the capture session."
+            case .cannotAddOutput:
+                return "Photo capture could not be added to the camera session."
+            case .invalidPhoto, .deallocated:
+                return "The camera session could not be configured."
+            }
+        }
+        return "The camera session could not be configured."
+        #endif
+    }
+
+    private func observeSessionNotifications() {
+        let center = NotificationCenter.default
+        notificationTokens.append(center.addObserver(
+            forName: AVCaptureSession.wasInterruptedNotification,
+            object: session,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.isInterrupted = true
+                self?.isSessionRunning = self?.session.isRunning ?? false
+                self?.statusMessage = "The camera session was interrupted."
+                self?.bumpPreviewGeneration()
+            }
+        })
+        notificationTokens.append(center.addObserver(
+            forName: AVCaptureSession.interruptionEndedNotification,
+            object: session,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isInterrupted = false
+                if self.wantsSessionRunning {
+                    self.startRunning()
+                }
+            }
+        })
+        notificationTokens.append(center.addObserver(
+            forName: AVCaptureSession.runtimeErrorNotification,
+            object: session,
+            queue: .main
+        ) { [weak self] notification in
+            let message = (notification.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.localizedDescription
+                ?? "The camera session hit a runtime error."
+            Task { @MainActor in
+                guard let self else { return }
+                self.statusMessage = message
+                if self.wantsSessionRunning {
+                    self.isConfigured = false
+                    await self.prepare()
+                } else {
+                    self.bumpPreviewGeneration()
+                }
+            }
+        })
+        notificationTokens.append(center.addObserver(
+            forName: AVCaptureSession.didStartRunningNotification,
+            object: session,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.wantsSessionRunning else { return }
+                self.isSessionRunning = true
+                self.isUsingFallback = false
+                self.isInterrupted = false
+                self.refreshPreviewLayers()
+            }
+        })
+        notificationTokens.append(center.addObserver(
+            forName: AVCaptureSession.didStopRunningNotification,
+            object: session,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.isSessionRunning = false
+                self?.bumpPreviewGeneration()
+            }
+        })
     }
 
     private func fallbackCaptureImage() -> UIImage {
@@ -285,7 +540,11 @@ final class CameraSessionManager {
                 .foregroundColor: UIColor.white,
                 .paragraphStyle: paragraph
             ]
+            #if targetEnvironment(simulator)
             let text = "Duo Posture Guide\nSimulator capture"
+            #else
+            let text = "Duo Posture Guide\nPreview capture"
+            #endif
             text.draw(in: CGRect(x: 40, y: 500, width: 784, height: 160), withAttributes: attrs)
         }
     }

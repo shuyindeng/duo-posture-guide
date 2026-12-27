@@ -94,6 +94,8 @@ Simulator has no camera hardware. The app detects that and shows a **simulator p
 - the app is full screen on the inner display
 - a capture session is running
 
+The inner screen shows a status badge for the outer display (`Outer display on`, `Outer display unavailable`, or `Outer display waiting for camera`). If camera permission is denied, the inner viewfinder shows **Camera access needed** and an **Open Settings** button instead of a silent black preview.
+
 SwiftUI Previews:
 
 - `CameraRootView` — inner photographer layout
@@ -119,6 +121,7 @@ On the Cloud Agent Mac used to verify this repo:
 - The iOS 27.2 simulator runtime lists iPhone Duo (`iPhone19,4`) as an unsupported device type, so the app was run on the generic **iPhone 27.2** simulator.
 - Simulator has no camera hardware, so the app uses the simulator preview fallback.
 - `CameraCaptureAccessory` presentation still requires a physical iPhone Duo with the device open, the app full screen on the inner display, and an active capture session. Use **Preview outer display** in Simulator to inspect the subject card layout.
+- On a physical iPhone Duo, keep the capture session running while the outer accessory is presented. The app leaves the camera running when the scene becomes inactive, because permission alerts and the accessory scene can trigger that state.
 
 ## Privacy
 
