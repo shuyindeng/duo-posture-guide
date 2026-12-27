@@ -121,6 +121,7 @@ On the Cloud Agent Mac used to verify this repo:
 - The iOS 27.2 simulator runtime lists iPhone Duo (`iPhone19,4`) as an unsupported device type, so the app was run on the generic **iPhone 27.2** simulator.
 - Simulator has no camera hardware, so the app uses the simulator preview fallback.
 - `CameraCaptureAccessory` presentation still requires a physical iPhone Duo with the device open, the app full screen on the inner display, and an active capture session. Use **Preview outer display** in Simulator to inspect the subject card layout.
+- Only the inner viewfinder may use an `AVCaptureVideoPreviewLayer`. A session can't split one camera across two preview layers, so the outer display draws frames from a video data output instead.
 - On a physical iPhone Duo, keep the capture session running while the outer accessory is presented. The app leaves the camera running when the scene becomes inactive, because permission alerts and the accessory scene can trigger that state.
 
 ## Privacy

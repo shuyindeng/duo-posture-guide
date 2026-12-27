@@ -27,40 +27,59 @@ private struct CameraPreviewRepresentable: UIViewRepresentable {
     var previewGeneration: Int
 
     func makeUIView(context: Context) -> PreviewContainerView {
-        let view = PreviewContainerView()
-        view.previewLayer.session = camera.session
-        view.previewLayer.videoGravity = .resizeAspectFill
-        view.isMirrored = mirrored
+        let view = PreviewContainerView(isMirrored: mirrored)
         view.updatePlaceholder(title: placeholderTitle, message: placeholderMessage)
         view.setLivePreviewVisible(showsLivePreview)
-        camera.attachPreview(view: view, layer: view.previewLayer, isPrimary: !mirrored)
+        switch view.content {
+        case .viewfinder(let layer):
+            camera.attachViewfinder(view: view, layer: layer)
+        case .subject(let layer):
+            camera.attachSubjectDisplay(layer: layer)
+        }
         return view
     }
 
     func updateUIView(_ uiView: PreviewContainerView, context: Context) {
-        uiView.isMirrored = mirrored
-        uiView.previewLayer.session = camera.session
         uiView.updatePlaceholder(title: placeholderTitle, message: placeholderMessage)
         uiView.setLivePreviewVisible(showsLivePreview)
-        camera.registerPreviewLayer(uiView.previewLayer)
         _ = previewGeneration
     }
 }
 
 final class PreviewContainerView: UIView {
-    let previewLayer = AVCaptureVideoPreviewLayer()
+    enum Content {
+        /// Inner display. Only one of these can receive video from the session.
+        case viewfinder(AVCaptureVideoPreviewLayer)
+        /// Mirrored, subject-facing display, drawn from video frames.
+        case subject(AVSampleBufferDisplayLayer)
 
-    var isMirrored = false {
-        didSet { applyMirror() }
+        var layer: CALayer {
+            switch self {
+            case .viewfinder(let layer): layer
+            case .subject(let layer): layer
+            }
+        }
     }
+
+    let content: Content
+    let isMirrored: Bool
 
     private let fallbackView = FallbackPreviewView()
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(isMirrored: Bool) {
+        self.isMirrored = isMirrored
+        if isMirrored {
+            let displayLayer = AVSampleBufferDisplayLayer()
+            displayLayer.videoGravity = .resizeAspectFill
+            content = .subject(displayLayer)
+        } else {
+            let previewLayer = AVCaptureVideoPreviewLayer()
+            previewLayer.videoGravity = .resizeAspectFill
+            content = .viewfinder(previewLayer)
+        }
+        super.init(frame: .zero)
         backgroundColor = .black
-        previewLayer.videoGravity = .resizeAspectFill
-        layer.addSublayer(previewLayer)
+        layer.addSublayer(content.layer)
 
         fallbackView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(fallbackView)
@@ -79,17 +98,13 @@ final class PreviewContainerView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        previewLayer.frame = bounds
-        previewLayer.connection?.isEnabled = true
+        content.layer.frame = bounds
         applyMirror()
     }
 
     func setLivePreviewVisible(_ visible: Bool) {
         fallbackView.isHidden = visible
-        previewLayer.isHidden = !visible
-        if visible {
-            previewLayer.connection?.isEnabled = true
-        }
+        content.layer.isHidden = !visible
     }
 
     func updatePlaceholder(title: String, message: String) {
@@ -98,7 +113,7 @@ final class PreviewContainerView: UIView {
 
     private func applyMirror() {
         // Mirror only the live camera layer. Fallback labels and outer chrome stay upright.
-        previewLayer.setAffineTransform(isMirrored ? CGAffineTransform(scaleX: -1, y: 1) : .identity)
+        content.layer.setAffineTransform(isMirrored ? CGAffineTransform(scaleX: -1, y: 1) : .identity)
         fallbackView.transform = .identity
     }
 }

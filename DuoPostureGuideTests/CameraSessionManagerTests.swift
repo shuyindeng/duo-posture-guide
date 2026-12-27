@@ -19,6 +19,16 @@ struct CameraSessionManagerTests {
         #expect(camera.showsLivePreview)
     }
 
+    @Test("only the inner viewfinder uses a capture preview layer")
+    func outerDisplayDoesNotCompeteForPreviewLayer() {
+        let inner = PreviewContainerView(isMirrored: false)
+        let outer = PreviewContainerView(isMirrored: true)
+
+        #expect(inner.content.layer is AVCaptureVideoPreviewLayer)
+        #expect(!(outer.content.layer is AVCaptureVideoPreviewLayer))
+        #expect(outer.content.layer is AVSampleBufferDisplayLayer)
+    }
+
     @Test("denied camera access asks for Settings instead of a silent preview")
     func deniedAccessSurfacesPermissionAction() {
         let camera = CameraSessionManager()

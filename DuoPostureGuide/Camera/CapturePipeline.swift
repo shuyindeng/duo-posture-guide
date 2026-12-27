@@ -6,6 +6,11 @@ import UIKit
 final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Sendable {
     let session = AVCaptureSession()
     let photoOutput = AVCapturePhotoOutput()
+    /// Feeds the outer display. A session can't split one camera across two preview layers, so the
+    /// inner viewfinder keeps the only `AVCaptureVideoPreviewLayer` and other displays draw these frames.
+    let subjectFrames = SubjectFrameRelay()
+    private let subjectOutput = AVCaptureVideoDataOutput()
+    private var subjectRotationAngle: CGFloat = 90
     let sessionQueue = DispatchQueue(label: "com.duopostureguide.camera.session")
 
     private var videoInput: AVCaptureDeviceInput?
@@ -34,7 +39,15 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
             session.addOutput(photoOutput)
             photoOutput.isCameraSensorOrientationCompensationEnabled = false
 
+            // Optional: without it the outer display has no live image, but the viewfinder still works.
+            subjectOutput.alwaysDiscardsLateVideoFrames = true
+            subjectOutput.setSampleBufferDelegate(subjectFrames, queue: subjectFrames.queue)
+            if session.canAddOutput(subjectOutput) {
+                session.addOutput(subjectOutput)
+            }
+
             applyCaptureRotationLocked(previewRotationAngle)
+            applySubjectRotationLocked()
             applyMaxPhotoDimensionsLocked(for: device)
         }
     }
@@ -74,6 +87,7 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
             }
 
             applyCaptureRotationLocked(previewRotationAngle)
+            applySubjectRotationLocked()
             applyMaxPhotoDimensionsLocked(for: device)
         }
     }
@@ -98,6 +112,13 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
     func applyCaptureRotation(_ angle: CGFloat) {
         sessionQueue.async { [weak self] in
             self?.applyCaptureRotationLocked(angle)
+        }
+    }
+
+    func applySubjectRotation(_ angle: CGFloat) {
+        sessionQueue.async { [weak self] in
+            self?.subjectRotationAngle = angle
+            self?.applySubjectRotationLocked()
         }
     }
 
@@ -143,12 +164,66 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
         connection.videoRotationAngle = angle
     }
 
+    private func applySubjectRotationLocked() {
+        guard let connection = subjectOutput.connection(with: .video),
+              connection.isVideoRotationAngleSupported(subjectRotationAngle) else { return }
+        connection.videoRotationAngle = subjectRotationAngle
+    }
+
     private func applyMaxPhotoDimensionsLocked(for device: AVCaptureDevice) {
         if let maxDimensions = device.activeFormat.supportedMaxPhotoDimensions.max(by: {
             Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height)
         }) {
             photoOutput.maxPhotoDimensions = maxDimensions
         }
+    }
+}
+
+/// Copies camera frames to every subject-facing display layer that is currently on screen.
+final class SubjectFrameRelay: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
+    let queue = DispatchQueue(label: "com.duopostureguide.camera.subject-frames")
+
+    private let lock = NSLock()
+    /// Weak, so a dismissed outer display drops out by itself. Guarded by `lock`.
+    private let renderers = NSHashTable<AVSampleBufferVideoRenderer>.weakObjects()
+
+    func add(_ renderer: AVSampleBufferVideoRenderer) {
+        lock.lock()
+        defer { lock.unlock() }
+        renderers.add(renderer)
+    }
+
+    func captureOutput(
+        _ output: AVCaptureOutput,
+        didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
+    ) {
+        lock.lock()
+        let targets = renderers.allObjects
+        lock.unlock()
+        guard !targets.isEmpty else { return }
+
+        markForImmediateDisplay(sampleBuffer)
+        for renderer in targets {
+            if renderer.status == .failed || renderer.requiresFlushToResumeDecoding {
+                renderer.flush()
+            }
+            if renderer.isReadyForMoreMediaData {
+                renderer.enqueue(sampleBuffer)
+            }
+        }
+    }
+
+    /// Live frames have no playback timeline, so ask the layer to show each one on arrival.
+    private func markForImmediateDisplay(_ sampleBuffer: CMSampleBuffer) {
+        guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: true),
+              CFArrayGetCount(attachments) > 0 else { return }
+        let first = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
+        CFDictionarySetValue(
+            first,
+            Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
+            Unmanaged.passUnretained(kCFBooleanTrue).toOpaque()
+        )
     }
 }
 

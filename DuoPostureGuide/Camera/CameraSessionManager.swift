@@ -77,9 +77,10 @@ final class CameraSessionManager {
     private var latestDirectionMap: AVCaptureDeviceDirectionMap?
     private var previewObservation: NSKeyValueObservation?
     private var captureObservation: NSKeyValueObservation?
-    private weak var previewView: UIView?
     private weak var previewLayer: AVCaptureVideoPreviewLayer?
-    private var previewLayers: [AVCaptureVideoPreviewLayer] = []
+    private weak var subjectLayer: AVSampleBufferDisplayLayer?
+    private var subjectRotationCoordinator: AVCaptureDevice.RotationCoordinator?
+    private var subjectObservation: NSKeyValueObservation?
     private var isConfigured = false
     private var isPreparing = false
     private var wantsSessionRunning = false
@@ -141,31 +142,23 @@ final class CameraSessionManager {
         bumpPreviewGeneration()
     }
 
-    func attachPreview(view: UIView, layer: AVCaptureVideoPreviewLayer, isPrimary: Bool) {
-        registerPreviewLayer(layer)
-        if isPrimary {
-            previewView = view
-            previewLayer = layer
-            configureRotationCoordinator()
-            configureDirectionCoordinator(for: view)
-        } else if previewLayer == nil {
-            previewLayer = layer
-            configureRotationCoordinator()
+    /// Connects the inner viewfinder, the only view allowed to own a preview layer on this session.
+    func attachViewfinder(view: UIView, layer: AVCaptureVideoPreviewLayer) {
+        if let previewLayer, previewLayer !== layer {
+            previewLayer.session = nil
         }
-        applyPreviewRotation()
-        refreshPreviewLayers()
+        previewLayer = layer
+        layer.videoGravity = .resizeAspectFill
+        configureRotationCoordinator()
+        configureDirectionCoordinator(for: view)
+        refreshPreviewLayer()
     }
 
-    func registerPreviewLayer(_ layer: AVCaptureVideoPreviewLayer) {
-        layer.session = session
-        layer.videoGravity = .resizeAspectFill
-        if !previewLayers.contains(where: { $0 === layer }) {
-            previewLayers.append(layer)
-        }
-        if let connection = layer.connection {
-            connection.isEnabled = true
-        }
-        applyPreviewRotation()
+    /// Connects a subject-facing view, which draws video frames instead of using a preview layer.
+    func attachSubjectDisplay(layer: AVSampleBufferDisplayLayer) {
+        subjectLayer = layer
+        pipeline.subjectFrames.add(layer.sampleBufferRenderer)
+        configureSubjectRotationCoordinator()
     }
 
     func capturePhoto() async {
@@ -207,6 +200,7 @@ final class CameraSessionManager {
         isInterrupted = false
         statusMessage = nil
         configureRotationCoordinator()
+        configureSubjectRotationCoordinator()
         bumpPreviewGeneration()
     }
 
@@ -241,16 +235,10 @@ final class CameraSessionManager {
         let discovery = AVCaptureDevice.DiscoverySession(
             deviceTypes: preferredRearTypes,
             mediaType: .video,
-            position: .unspecified
+            position: .back
         )
-        let backwardDevices = discovery.devices.filter { backwardIDs.contains($0.uniqueID) }
-        if let preferred = firstPreferredDevice(in: backwardDevices) {
-            return preferred
-        }
-        if let firstID = backwardIDs.first {
-            return AVCaptureDevice(uniqueID: firstID)
-        }
-        return nil
+        // When unfolded, the outer front camera also counts as backward facing. Never pick it here.
+        return firstPreferredDevice(in: discovery.devices.filter { backwardIDs.contains($0.uniqueID) })
     }
 
     private func firstPreferredDevice(in devices: [AVCaptureDevice]) -> AVCaptureDevice? {
@@ -269,7 +257,8 @@ final class CameraSessionManager {
         videoDevice = replacement
         activeCameraName = replacement.localizedName
         configureRotationCoordinator()
-        refreshPreviewLayers()
+        configureSubjectRotationCoordinator()
+        refreshPreviewLayer()
     }
 
     private func startRunning() {
@@ -290,7 +279,7 @@ final class CameraSessionManager {
                     self.isUsingFallback = false
                     self.isInterrupted = false
                     self.statusMessage = nil
-                    self.refreshPreviewLayers()
+                    self.refreshPreviewLayer()
                 } else {
                     self.enableFallback(reason: "The camera session could not start.")
                 }
@@ -314,6 +303,19 @@ final class CameraSessionManager {
             let angle = coordinator.videoRotationAngleForHorizonLevelCapture
             Task { @MainActor in
                 self?.pipeline.applyCaptureRotation(angle)
+            }
+        }
+    }
+
+    /// The outer display faces the other way, so it needs its own horizon-level angle.
+    private func configureSubjectRotationCoordinator() {
+        guard let device = videoDevice, let subjectLayer else { return }
+        let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: subjectLayer)
+        subjectRotationCoordinator = coordinator
+        subjectObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]) { [weak self] coordinator, _ in
+            let angle = coordinator.videoRotationAngleForHorizonLevelPreview
+            Task { @MainActor in
+                self?.pipeline.applySubjectRotation(angle)
             }
         }
     }
@@ -353,15 +355,12 @@ final class CameraSessionManager {
     }
 
     private func applyPreviewRotation() {
-        let layers = previewLayers.isEmpty ? [previewLayer].compactMap { $0 } : previewLayers
-        for layer in layers {
-            guard let connection = layer.connection else { continue }
-            connection.isEnabled = true
-            if connection.isVideoRotationAngleSupported(previewRotationAngle) {
-                connection.videoRotationAngle = previewRotationAngle
-            }
-            applyMirroring(on: connection)
+        guard let connection = previewLayer?.connection else { return }
+        connection.isEnabled = true
+        if connection.isVideoRotationAngleSupported(previewRotationAngle) {
+            connection.videoRotationAngle = previewRotationAngle
         }
+        applyMirroring(on: connection)
     }
 
     private func applyMirroring(on connection: AVCaptureConnection) {
@@ -381,11 +380,10 @@ final class CameraSessionManager {
         }
     }
 
-    private func refreshPreviewLayers() {
-        for layer in previewLayers {
-            layer.session = session
-            layer.videoGravity = .resizeAspectFill
-            layer.connection?.isEnabled = true
+    private func refreshPreviewLayer() {
+        // Reassigning the same session would tear down and rebuild a working connection.
+        if let previewLayer, previewLayer.session !== session {
+            previewLayer.session = session
         }
         applyPreviewRotation()
         bumpPreviewGeneration()
@@ -512,7 +510,7 @@ final class CameraSessionManager {
                 self.isSessionRunning = true
                 self.isUsingFallback = false
                 self.isInterrupted = false
-                self.refreshPreviewLayers()
+                self.refreshPreviewLayer()
             }
         })
         notificationTokens.append(center.addObserver(
