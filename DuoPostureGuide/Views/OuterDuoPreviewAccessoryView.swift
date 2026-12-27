@@ -2,7 +2,7 @@ import SwiftUI
 
 struct OuterDuoPreviewAccessoryView: View {
     @Bindable var model: PoseGuideSessionModel
-    let camera: CameraSessionManager
+    @Bindable var camera: CameraSessionManager
 
     @Namespace private var cardNamespace
     @State private var dragOffset: CGSize = .zero

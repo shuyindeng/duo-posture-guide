@@ -38,8 +38,10 @@ struct CameraRootView: View {
             switch phase {
             case .active:
                 Task { await camera.prepare() }
-            case .inactive, .background:
+            case .background:
                 camera.stop()
+            case .inactive:
+                break
             @unknown default:
                 break
             }

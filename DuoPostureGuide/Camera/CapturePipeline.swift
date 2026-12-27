@@ -32,17 +32,49 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
 
             guard session.canAddOutput(photoOutput) else { throw CameraError.cannotAddOutput }
             session.addOutput(photoOutput)
+            photoOutput.isCameraSensorOrientationCompensationEnabled = false
 
-            if let connection = photoOutput.connection(with: .video),
-               connection.isVideoRotationAngleSupported(previewRotationAngle) {
-                connection.videoRotationAngle = previewRotationAngle
+            applyCaptureRotationLocked(previewRotationAngle)
+            applyMaxPhotoDimensionsLocked(for: device)
+        }
+    }
+
+    func switchCamera(to device: AVCaptureDevice, previewRotationAngle: CGFloat) throws {
+        try sessionQueue.sync {
+            if videoInput?.device.uniqueID == device.uniqueID, session.inputs.isEmpty == false {
+                applyCaptureRotationLocked(previewRotationAngle)
+                return
             }
 
-            if let maxDimensions = device.activeFormat.supportedMaxPhotoDimensions.max(by: {
-                Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height)
-            }) {
-                photoOutput.maxPhotoDimensions = maxDimensions
+            session.beginConfiguration()
+            defer { session.commitConfiguration() }
+
+            let previousInput = videoInput
+            if let previousInput {
+                session.removeInput(previousInput)
             }
+
+            do {
+                let input = try AVCaptureDeviceInput(device: device)
+                guard session.canAddInput(input) else { throw CameraError.cannotAddInput }
+                session.addInput(input)
+                videoInput = input
+            } catch {
+                if let previousInput, session.canAddInput(previousInput) {
+                    session.addInput(previousInput)
+                    videoInput = previousInput
+                }
+                throw error
+            }
+
+            if session.outputs.contains(photoOutput) == false {
+                guard session.canAddOutput(photoOutput) else { throw CameraError.cannotAddOutput }
+                session.addOutput(photoOutput)
+                photoOutput.isCameraSensorOrientationCompensationEnabled = false
+            }
+
+            applyCaptureRotationLocked(previewRotationAngle)
+            applyMaxPhotoDimensionsLocked(for: device)
         }
     }
 
@@ -64,10 +96,8 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
     }
 
     func applyCaptureRotation(_ angle: CGFloat) {
-        sessionQueue.async { [photoOutput] in
-            guard let connection = photoOutput.connection(with: .video),
-                  connection.isVideoRotationAngleSupported(angle) else { return }
-            connection.videoRotationAngle = angle
+        sessionQueue.async { [weak self] in
+            self?.applyCaptureRotationLocked(angle)
         }
     }
 
@@ -105,6 +135,20 @@ final class CapturePipeline: NSObject, AVCapturePhotoCaptureDelegate, @unchecked
             return
         }
         continuation?.resume(returning: data)
+    }
+
+    private func applyCaptureRotationLocked(_ angle: CGFloat) {
+        guard let connection = photoOutput.connection(with: .video),
+              connection.isVideoRotationAngleSupported(angle) else { return }
+        connection.videoRotationAngle = angle
+    }
+
+    private func applyMaxPhotoDimensionsLocked(for device: AVCaptureDevice) {
+        if let maxDimensions = device.activeFormat.supportedMaxPhotoDimensions.max(by: {
+            Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height)
+        }) {
+            photoOutput.maxPhotoDimensions = maxDimensions
+        }
     }
 }
 

@@ -24,7 +24,15 @@ struct InnerPhotographerView: View {
 
                     Spacer()
 
-                    if let message = camera.statusMessage, !camera.isUsingFallback || camera.lastCapturedImage != nil {
+                    if camera.needsCameraPermissionAction {
+                        Button("Open Settings") {
+                            camera.openSystemSettings()
+                        }
+                        .buttonStyle(GuideButtonStyle())
+                        .padding(.bottom, 8)
+                    }
+
+                    if let message = camera.statusMessage, camera.showsLivePreview || camera.lastCapturedImage != nil {
                         Text(message)
                             .font(.footnote)
                             .foregroundStyle(.white)
@@ -93,6 +101,7 @@ struct InnerPhotographerView: View {
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
                     .lineLimit(1)
+                accessoryStatusBadge
             }
             Spacer()
             Button {
@@ -108,6 +117,33 @@ struct InnerPhotographerView: View {
         }
         .padding(12)
         .background(.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var accessoryStatusBadge: some View {
+        Text(accessoryStatusText)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.9))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(accessoryStatusColor.opacity(0.85), in: Capsule())
+            .accessibilityLabel(accessoryStatusText)
+    }
+
+    private var accessoryStatusText: String {
+        if !camera.showsLivePreview && !camera.isUsingFallback {
+            return "Outer display waiting for camera"
+        }
+        if model.isAccessoryAvailable {
+            return model.isOuterGuideEnabled ? "Outer display on" : "Outer display off"
+        }
+        return "Outer display unavailable"
+    }
+
+    private var accessoryStatusColor: Color {
+        if model.isAccessoryAvailable && camera.showsLivePreview && model.isOuterGuideEnabled {
+            return Color.green.opacity(0.55)
+        }
+        return Color.orange.opacity(0.55)
     }
 
     private var poseStrip: some View {
@@ -228,6 +264,14 @@ struct InnerPhotographerView: View {
                     .foregroundStyle(.secondary)
                 LabeledContent("Outer accessory") {
                     Text(model.isAccessoryAvailable ? "Available" : "Unavailable")
+                }
+                LabeledContent("Camera") {
+                    Text(camera.showsLivePreview ? "Live" : camera.previewPlaceholderTitle)
+                }
+                if camera.needsCameraPermissionAction {
+                    Button("Open Settings") {
+                        camera.openSystemSettings()
+                    }
                 }
                 LabeledContent("Card state") {
                     Text(model.cardState.rawValue)

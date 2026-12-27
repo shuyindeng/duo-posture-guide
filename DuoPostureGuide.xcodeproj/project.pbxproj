@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		07D5585BF73F494B87858D71 /* OuterDuoPreviewAccessoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0ED70C52C84BB1071478F65 /* OuterDuoPreviewAccessoryView.swift */; };
 		0C787529722CE237EE2DAB57 /* PoseGuideSessionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */; };
+		A11C0FFEE1234567890ABCDE /* CameraSessionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22D1FFEE1234567890ABCDE /* CameraSessionManagerTests.swift */; };
 		1BE6248158B1F02522935CB8 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = FF1DDC215398C428AB8EED89 /* assets */; };
 		1D108D31EB40E1233778F7EE /* PoseCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7CC46DFFDF653B0AD503442 /* PoseCatalogTests.swift */; };
 		5D9D40A10E746CB830FE685A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59646981E6281299233D3F99 /* Assets.xcassets */; };
@@ -52,6 +53,7 @@
 		B1496659EEF43A4202D3585A /* CameraSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionManager.swift; sourceTree = "<group>"; };
 		B7D05FBB29BD5796CF2BD656 /* PoseGuideSessionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGuideSessionModel.swift; sourceTree = "<group>"; };
 		C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGuideSessionModelTests.swift; sourceTree = "<group>"; };
+		B22D1FFEE1234567890ABCDE /* CameraSessionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionManagerTests.swift; sourceTree = "<group>"; };
 		E8FE17D4EC71767BE38C93D6 /* PoseCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseCardView.swift; sourceTree = "<group>"; };
 		FE950CAE7819B6CB960B7887 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		FF1DDC215398C428AB8EED89 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = DuoPostureGuide/Resources/assets; sourceTree = SOURCE_ROOT; };
@@ -82,6 +84,7 @@
 			isa = PBXGroup;
 			children = (
 				A7CC46DFFDF653B0AD503442 /* PoseCatalogTests.swift */,
+				B22D1FFEE1234567890ABCDE /* CameraSessionManagerTests.swift */,
 				C6EC7A3135BE98275E576FB0 /* PoseGuideSessionModelTests.swift */,
 			);
 			path = DuoPostureGuideTests;
@@ -261,6 +264,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1D108D31EB40E1233778F7EE /* PoseCatalogTests.swift in Sources */,
+				A11C0FFEE1234567890ABCDE /* CameraSessionManagerTests.swift in Sources */,
 				0C787529722CE237EE2DAB57 /* PoseGuideSessionModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
